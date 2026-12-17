@@ -1,0 +1,52 @@
+{
+  "name": "inkback",
+  "version": "0.1.0",
+  "private": true,
+  "description": "An OpenUI Lang renderer for ESC/POS thermal receipt printers, with a PNG preview emulator and photo read-back.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "conformance": "tsx src/conformance/cli.ts",
+    "demo": "tsx src/cli.ts demo",
+    "inkback": "tsx src/cli.ts",
+    "build:font": "node scripts/build-font.mjs"
+  },
+  "keywords": [
+    "openui",
+    "openui-lang",
+    "escpos",
+    "thermal-printer",
+    "receipt",
+    "renderer"
+  ],
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "12.29.0",
+      "onFail": "download"
+    }
+  },
+  "packageManager": "pnpm@12.29.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@openuidev/lang-core": "1.3.1",
+    "@point-of-sale/receipt-printer-encoder": "4.0.1",
+    "jpeg-js": "0.4.4",
+    "jsqr": "1.4.0",
+    "pngjs": "^7.0.0",
+    "qrcode": "1.5.4",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/pngjs": "^6.0.5",
+    "@types/qrcode": "^1.5.6",
+    "tsx": "^4.23.16",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}
