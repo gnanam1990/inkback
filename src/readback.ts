@@ -220,7 +220,8 @@ export async function readBack(photo: GrayImage, manifest: Manifest, options: Re
   const toPhoto = homography([m.tl, m.tr, m.bl, m.br], [marks.tl, marks.tr, marks.bl, marks.br]);
   const flat = flatten(photo, toPhoto, manifest.widthDots, manifest.heightDots);
 
-  const qr = decodeQr(photo) ?? decodeQr(crop(flat, clampRect(manifest.qr, flat)));
+  const strip = clampRect(manifest.qr, flat);
+  const qr = decodeQr(photo) ?? (strip.w > 0 && strip.h > 0 ? decodeQr(crop(flat, strip)) : null);
   if (qr === null) throw new Error("Could not read the receipt's QR code");
   if (qr !== expected) throw new Error(`This photo is a different receipt: its QR code says "${qr}", expected "${expected}"`);
 
@@ -229,8 +230,9 @@ export async function readBack(photo: GrayImage, manifest: Manifest, options: Re
   for (const r of readings) {
     if (r.status !== "needs-reader" || !options.readText) continue;
     const field = manifest.fields.find((f) => f.id === r.id)!;
-    const text = await options.readText(r.crop!, field);
-    if (text != null) Object.assign(r, { status: "read", value: text });
+    // A reader that fails or finds nothing leaves the field for a person; the ticks still count.
+    const text = await options.readText(r.crop!, field).catch(() => null);
+    if (text != null && text.trim() !== "") Object.assign(r, { status: "read", value: text.trim() });
   }
 
   const fills: Interaction[] = [];
@@ -247,7 +249,7 @@ export async function readBack(photo: GrayImage, manifest: Manifest, options: Re
 function clampRect(r: Rect, img: GrayImage): Rect {
   const x = Math.max(0, r.x - 8);
   const y = Math.max(0, r.y - 8);
-  return { x, y, w: Math.min(img.width - x, r.w + 16), h: Math.min(img.height - y, r.h + 16) };
+  return { x, y, w: Math.max(0, Math.min(img.width - x, r.w + 16)), h: Math.max(0, Math.min(img.height - y, r.h + 16)) };
 }
 
 export interface AppliedReadback {

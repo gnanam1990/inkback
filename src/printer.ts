@@ -67,6 +67,9 @@ export interface ReceiptPrinter {
 
 const sha = (algo: string, data: string | Uint8Array) => createHash(algo).update(data).digest("hex");
 
+/** The receipt's id: the first 12 hex digits of the SHA-256 of the program. The QR code carries it. */
+export const programDigest = (program: string): string => sha("sha256", program).slice(0, 12);
+
 /** True when the parser has not received every token of some node in the subtree. */
 function hasPartial(value: unknown): boolean {
   if (Array.isArray(value)) return value.some(hasPartial);
@@ -177,7 +180,7 @@ export function createReceiptPrinter(options: PrinterOptions): ReceiptPrinter {
       printReady(false);
       start();
       amend(session.tree()?.root ?? null);
-      const digest = sha("sha256", text).slice(0, 12);
+      const digest = programDigest(text);
       const qr = qrBlock(paper, `inkback:1:${digest}`).bitmap;
       const footer: Op[] = [
         { kind: "rule" },

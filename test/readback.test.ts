@@ -60,6 +60,16 @@ describe("read-back", () => {
     expect(result.interactions).toEqual([]);
   });
 
+  it("keeps the other readings when the text reader fails or reads nothing", async () => {
+    const photo = simulatePhoto(fillForm(printed, receipt.manifest, answers), { seed: 4, tiltDegrees: 2, perspective: 0.03 });
+    for (const readText of [async () => { throw new Error("reader down"); }, async () => "  "]) {
+      const result = await readBack(photo, receipt.manifest, { readText });
+      expect(result.readings.find((r) => r.id === "blockers")?.status).toBe("needs-reader");
+      expect(result.interactions).toContainEqual({ click: "approve" });
+      expect(result.interactions).not.toContainEqual(expect.objectContaining({ type: expect.arrayContaining(["blockers"]) }));
+    }
+  });
+
   it("refuses a photo of a different receipt", async () => {
     const other = printProgram(`root = Stack([b])\nb = Button("Other", Action([@ToAssistant("x")]))`, {});
     const photo = simulatePhoto(printed, { seed: 1, tiltDegrees: 1, perspective: 0 });
