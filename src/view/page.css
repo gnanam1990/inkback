@@ -324,7 +324,7 @@ main {
   border-radius: 2px;
 }
 .src-chunk.completes {
-  box-shadow: 0 2px 0 0 var(--accent-on-ink);
+  border-bottom: 2px solid var(--accent-on-ink);
 }
 .src-wait {
   color: var(--on-ink-muted);
@@ -505,7 +505,7 @@ main {
   top: 0;
   bottom: 0;
   width: 4px;
-  background: var(--accent);
+  background: var(--accent-on-paper);
 }
 @media (prefers-reduced-motion: no-preference) {
   .slice-wrap.is-new {
@@ -706,8 +706,26 @@ footer {
   color: var(--text-muted);
 }
 
+/* ---------- Windows high contrast: keep state visible without fills ---------- */
+@media (forced-colors: active) {
+  .just-printed,
+  .log-icon,
+  .btn {
+    border: 1px solid CanvasText;
+  }
+  .slice-wrap.is-new::before {
+    background: Highlight;
+  }
+  .src-chunk {
+    border-bottom: 2px solid Highlight;
+  }
+}
+
 /* ---------- 1024 and wider: a 12-column grid ---------- */
 @media (min-width: 1024px) {
+  html {
+    scroll-padding-top: 112px;
+  }
   .wrap {
     padding: 0 var(--space-5);
   }

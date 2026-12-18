@@ -1,6 +1,9 @@
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import type { AddressInfo } from "node:net";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterAll, describe, expect, it } from "vitest";
 import { STREAM_CHUNK } from "../src/commands";
 import { STANDUP_PROGRAM } from "../src/demo";
 import { emulate } from "../src/emulator";
@@ -9,7 +12,11 @@ import { PAPER_80 } from "../src/paper";
 import { printProgram } from "../src/printer";
 import { captureStream, printLogLines, stackSlices } from "../src/view/capture";
 import { coverageRows, readConformance } from "../src/view/coverage";
+import { serveView } from "../src/view/generate";
 import { renderPage, type PageModel } from "../src/view/page";
+
+const dir = mkdtempSync(join(tmpdir(), "inkback-view-"));
+afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
 const standup = captureStream(STANDUP_PROGRAM, { chunkSize: STREAM_CHUNK, paper: PAPER_80 });
 
@@ -96,19 +103,28 @@ describe("coverage table", () => {
     ]);
   });
 
-  it("refuses a report that does not hold the three suites", () => {
+  it("refuses a report that does not hold the three suites, or holds impossible scores", () => {
     expect(() => readConformance("package.json")).toThrow(/conformance report/i);
+    const bad = join(dir, "bad-report.json");
+    const suite = { passed: 1, total: 1 };
+    for (const level1 of [{ passed: 3, total: 2 }, { passed: -1, total: 2 }, { passed: 1.5, total: 2 }]) {
+      writeFileSync(bad, JSON.stringify({ level1, level2: suite, printed: suite }));
+      expect(() => readConformance(bad)).toThrow(/conformance report/i);
+    }
   });
 });
 
-function tinyModel(source: string): PageModel {
+function tinyModel(source: string, hostileId = "approve"): PageModel {
   const capture = captureStream(source, { chunkSize: 16, paper: PAPER_80 });
   return {
-    sourceName: "test.oui",
+    sourceName: `test.oui${hostileId === "approve" ? "" : hostileId}`,
     capture,
     readback: {
-      photo: { mime: "image/png", bytes: Buffer.from([1, 2, 3]), width: 10, height: 20 },
-      readings: [{ id: "approve", kind: "button", status: "read" }],
+      photo: { mime: "image/png", bytes: Buffer.from([1, 2, 3]), width: 10, height: 20, tiltDegrees: 4 },
+      readings: [
+        { id: hostileId, kind: "button", status: "read" },
+        { id: "note", kind: "input", status: "read", value: hostileId },
+      ],
       events: [],
       standIn: {},
     },
@@ -130,6 +146,19 @@ describe("renderPage", () => {
     expect(JSON.parse(data).source).toBe(hostile);
   });
 
+  it("escapes reading ids, values and the source name too", () => {
+    const page = renderPage(tinyModel(hostile, '"><img src=x onerror=alert(2)>'));
+    expect(page).not.toContain("<img src=x");
+    expect(page).toContain("&quot;&gt;&lt;img src=x onerror=alert(2)&gt;");
+  });
+
+  it("describes each receipt slice by what it prints, not only by block id", () => {
+    const page = renderPage(tinyModel('root = Stack([t, b])\nt = Text("Hello paper")\nb = Button("Approve it")\n'));
+    expect(page).toContain('alt="Block t: Hello paper.');
+    expect(page).toContain("tick box &quot;Approve it&quot;");
+    expect(page).toContain("The top corner marks");
+  });
+
   it("allows only its own inline script and style, by hash", () => {
     const csp = html.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/)?.[1] ?? "";
     expect(csp).toContain("default-src 'none'");
@@ -145,5 +174,28 @@ describe("renderPage", () => {
     expect(slices.length).toBe(tinyModel(hostile).capture.slices.length);
     expect(html).toMatch(/<caption[^>]*>[^<]*OpenUI component/);
     for (const c of COMPONENTS) expect(html).toContain(`<th scope="row"><code>${c.name}</code></th>`);
+  });
+});
+
+describe("serveView", () => {
+  it("serves only the page, on 127.0.0.1", async () => {
+    const file = join(dir, "index.html");
+    writeFileSync(file, "<!doctype html><title>t</title>");
+    writeFileSync(join(dir, "secret.txt"), "no");
+    const server = await serveView(file, 0);
+    try {
+      const { address, port } = server.address() as AddressInfo;
+      expect(address).toBe("127.0.0.1");
+      const at = (path: string, init?: RequestInit) => fetch(`http://127.0.0.1:${port}${path}`, init);
+      for (const path of ["/", "/index.html", "/index.html?x=1"]) expect((await at(path)).status).toBe(200);
+      for (const path of ["/secret.txt", "/..%2fpackage.json", "/../package.json"]) expect((await at(path)).status).toBe(404);
+      expect((await at("/", { method: "POST" })).status).toBe(405);
+      const head = await at("/", { method: "HEAD" });
+      expect(head.status).toBe(200);
+      expect(await head.text()).toBe("");
+      expect((await at("/")).headers.get("x-content-type-options")).toBe("nosniff");
+    } finally {
+      await new Promise((done) => server.close(done));
+    }
   });
 });

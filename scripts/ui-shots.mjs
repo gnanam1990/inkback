@@ -14,7 +14,7 @@ for (const [name, width, height] of [["mobile", 375, 812], ["desktop", 1280, 800
   await tab.goto(page);
   await tab.waitForTimeout(300);
   await tab.screenshot({ path: `${outDir}/${name}.png` });
-  await tab.screenshot({ path: `${outDir}/${name}-full.png`, fullPage: true });
+  await tab.screenshot({ path: `${outDir}/${name}-full.jpg`, fullPage: true, type: "jpeg", quality: 55 });
   await tab.getByRole("button", { name: "Reset" }).click();
   for (let i = 0; i < 20; i++) await tab.getByRole("button", { name: "Step" }).click();
   await tab.locator("#stream").scrollIntoViewIfNeeded();

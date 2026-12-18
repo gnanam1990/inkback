@@ -24,6 +24,7 @@
     head: byId("print-head"),
     cut: byId("cut"),
     tornBottom: byId("torn-bottom"),
+    announce: byId("announce"),
   };
   const slices = Array.from(document.querySelectorAll("[data-slice-step]"));
   const logItems = Array.from(document.querySelectorAll("[data-log-step]"));
@@ -86,11 +87,22 @@
     }
   }
 
-  function render() {
+  // One polite status message. While playing it speaks only when a block prints; a step, reset,
+  // slider move or pause speaks the position too. It never repeats image alt text.
+  function summary(s) {
+    const ids = steps[s].printed.map((b) => b.id).join(", ");
+    return ids ? `Printed ${ids}. ${readoutText(s)}` : readoutText(s);
+  }
+
+  /** speak: "none" on load, "prints" while playing, "all" after a user action. */
+  function render(speak) {
     renderSource(at);
     renderReceipt(at);
     ui.pos.value = String(at);
-    ui.readout.textContent = readoutText(at);
+    const text = readoutText(at);
+    ui.readout.textContent = text;
+    ui.pos.setAttribute("aria-valuetext", text);
+    if (speak === "all" || (speak === "prints" && steps[at].printed.length)) ui.announce.textContent = summary(at);
   }
 
   function stop() {
@@ -102,14 +114,18 @@
 
   function tick() {
     at = Math.min(last, at + 1);
-    render();
+    render("prints");
     if (at === last) stop();
   }
 
   function play() {
-    if (timer !== null) return stop();
+    if (timer !== null) {
+      stop();
+      ui.announce.textContent = `Paused. ${readoutText(at)}`;
+      return;
+    }
     if (at === last) at = 0;
-    render();
+    render("all");
     ui.playLabel.textContent = "Pause";
     ui.live.hidden = false;
     timer = setInterval(tick, PLAY_MS);
@@ -118,21 +134,26 @@
   ui.play.addEventListener("click", play);
   ui.step.addEventListener("click", () => {
     stop();
-    tick();
+    if (at === last) {
+      ui.announce.textContent = "End of the stream: the receipt is already cut. Press Reset or Replay.";
+      return;
+    }
+    at += 1;
+    render("all");
     stop();
   });
   ui.reset.addEventListener("click", () => {
     stop();
     at = 0;
-    render();
+    render("all");
     stop();
   });
   ui.pos.addEventListener("input", () => {
     stop();
     at = Math.max(0, Math.min(last, Number(ui.pos.value) || 0));
-    render();
+    render("all");
     stop();
   });
-  render();
+  render("none");
   stop();
 })();

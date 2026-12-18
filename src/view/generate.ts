@@ -1,19 +1,24 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer, type Server } from "node:http";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import jpeg from "jpeg-js";
-import { runDemo, STREAM_CHUNK } from "../commands";
+import { DEMO_PHOTO, runDemo, STREAM_CHUNK } from "../commands";
 import { STANDUP_PROGRAM } from "../demo";
+import { emulate } from "../emulator";
 import { readImage, type GrayImage } from "../image";
 import { PAPER_80 } from "../paper";
-import { captureStream, printLogLines } from "./capture";
+import { captureStream, printLogLines, stackSlices } from "./capture";
 import { coverageRows, readConformance } from "./coverage";
 import { renderPage, type PageModel } from "./page";
 
 /** The photo is shown at half size; the read-back always uses the full-size photo. */
 const PHOTO_SCALE = 2;
 const PHOTO_QUALITY = 72;
+/** Files the page reads, resolved from the package root so `inkback view` works from any directory. */
+const fromRoot = (path: string) => fileURLToPath(new URL(`../../${path}`, import.meta.url));
 const EXAMPLE = "examples/standup.oui";
+const CONFORMANCE_REPORT = "docs/conformance-report.json";
 
 export interface ViewArgs {
   /** Directory for index.html and the demo run behind it. */
@@ -68,6 +73,10 @@ export async function generateView(args: ViewArgs): Promise<ViewResult> {
     throw new Error("The viewer's stream printed different bytes from the demo run.");
   if (printLogLines(capture).join("\n") !== demo.log.join("\n"))
     throw new Error("The viewer's print log differs from the demo run's log.");
+  const full = emulate(capture.receipt.bytes, { paper: PAPER_80 }).bitmap;
+  if (!sameBytes(stackSlices(capture.slices, full.width).bits, full.bits))
+    throw new Error("The viewer's receipt slices do not stack up to the emulated receipt.");
+  const example = fromRoot(EXAMPLE);
 
   const photo = shrink(readImage(readFileSync(join(demoDir, "photo.jpg"))), PHOTO_SCALE);
   const standIn: Record<string, true> = {};
@@ -75,16 +84,22 @@ export async function generateView(args: ViewArgs): Promise<ViewResult> {
 
   const model: PageModel = {
     // The demo streams STANDUP_PROGRAM; name the example file only while it holds the same text.
-    sourceName: existsSync(EXAMPLE) && readFileSync(EXAMPLE, "utf8") === STANDUP_PROGRAM ? EXAMPLE : "src/demo.ts",
+    sourceName: existsSync(example) && readFileSync(example, "utf8") === STANDUP_PROGRAM ? EXAMPLE : "src/demo.ts",
     capture,
     readback: {
-      photo: { mime: "image/jpeg", bytes: toJpeg(photo, PHOTO_QUALITY), width: photo.width, height: photo.height },
+      photo: {
+        mime: "image/jpeg",
+        bytes: toJpeg(photo, PHOTO_QUALITY),
+        width: photo.width,
+        height: photo.height,
+        tiltDegrees: DEMO_PHOTO.tiltDegrees,
+      },
       readings: demo.readings,
       events: demo.events,
       standIn,
     },
     coverage: coverageRows(),
-    conformance: readConformance(args.conformanceReport ?? "docs/conformance-report.json"),
+    conformance: readConformance(args.conformanceReport ?? fromRoot(CONFORMANCE_REPORT)),
   };
   mkdirSync(args.out, { recursive: true });
   const file = join(args.out, "index.html");

@@ -35,6 +35,7 @@
   --accent: #c41e2d;
   --on-accent: #ffffff;
   --accent-on-ink: #ff8f8f;
+  --accent-on-paper: #c41e2d;
 
   /* ---- status: text and icon colour, with a quiet tint for fills ---- */
   --positive: #1b6537;
@@ -102,6 +103,7 @@
     --accent: #ff5c68;
     --on-accent: #1d0306;
     --accent-on-ink: #ff8f8f;
+    --accent-on-paper: #b3172a;
 
     --positive: #6fd29a;
     --tint-positive: #13261b;

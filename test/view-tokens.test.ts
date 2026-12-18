@@ -53,6 +53,7 @@ const PAIRS: [string, string[], number][] = [
   ["warning", ["tint-warning", "surface", "counter"], 4.5],
   ["accent", ["page", "counter", "surface"], 3], // focus ring and markers
   ["accent-on-ink", ["ink", "ink-raised"], 3], // focus ring on navy
+  ["accent-on-paper", ["paper"], 3], // the "just printed" bar on the receipt
   ["border-control", ["page", "counter", "surface"], 3],
 ];
 

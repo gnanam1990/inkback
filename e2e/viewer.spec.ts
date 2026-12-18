@@ -31,6 +31,8 @@ test("reset, step and replay drive the stream", async ({ page }) => {
 
   for (let i = 0; i < 6; i++) await page.getByRole("button", { name: "Step" }).click();
   await expect(readout(page)).toHaveText(/^Chunk 6 of 38 · 144 of 903 chars · blocks printed 1 of 5$/);
+  await expect(page.getByRole("status")).toHaveText(/^Printed title\. Chunk 6 of 38/);
+  await expect(page.getByLabel("Stream position")).toHaveAttribute("aria-valuetext", /^Chunk 6 of 38/);
   await expect(page.locator("#just-printed")).toHaveText("Just printed: title");
   await expect(page.locator("#src-chunk")).toHaveClass(/completes/);
   await expect(page.locator('[data-log-step="6"]')).toHaveAttribute("data-state", "new");
@@ -79,6 +81,17 @@ test("buttons are at least 44 px tall and show a focus ring", async ({ page }) =
   await page.keyboard.press("Tab");
   const outline = await page.evaluate(() => getComputedStyle(document.activeElement as Element).outlineStyle);
   expect(outline).toBe("solid");
+});
+
+test("the receipt images say what they print", async ({ page }) => {
+  await expect(page.getByRole("img", { name: /Block title: Daily standup/ })).toBeAttached();
+  await expect(page.getByRole("img", { name: /tick box "Approve today's plan"/ })).toBeAttached();
+});
+
+test("has no serious or critical axe issues in the dark scheme", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id)).toEqual([]);
 });
 
 test("has no serious or critical axe issues, at the start and mid-stream", async ({ page }) => {
