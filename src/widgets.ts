@@ -104,7 +104,7 @@ export function barChart(paper: Paper, labels: string[], values: number[]): Widg
 }
 
 /** Solid squares in both corners: the read-back finds the paper by them. */
-export const MARK_SIZE = 32;
+export const MARK_SIZE = 40;
 export function cornerMarks(paper: Paper): Widget & { left: Rect; right: Rect } {
   const bitmap = new Bitmap(paper.widthDots, MARK_SIZE);
   const left = { x: 0, y: 0, w: MARK_SIZE, h: MARK_SIZE };
