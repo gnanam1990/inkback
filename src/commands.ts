@@ -11,7 +11,7 @@ import { applyReadback, readBack, type Reading } from "./readback";
 import { assertPort, parseTcpTarget, sendTcp } from "./transport/tcp";
 
 /** How much program text one simulated stream chunk carries. */
-const STREAM_CHUNK = 24;
+export const STREAM_CHUNK = 24;
 
 export interface PrintArgs {
   /** Path to an OpenUI Lang program. */

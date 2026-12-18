@@ -51,3 +51,9 @@ jobs:
           grep -Eq '^ +hours +read +07$' demo.log
           grep -Eq '^ +approve +read +ticked$' demo.log
           grep -q '"type": "continue_conversation"' demo.log
+      # The viewer page: generated from a fresh demo run, served on 127.0.0.1 and checked in Chromium
+      # at 375 and 1280 px (no sideways scroll, stream controls, coverage table, axe).
+      - name: Install Chromium for the viewer e2e
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Viewer e2e
+        run: pnpm test:e2e

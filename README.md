@@ -5,11 +5,16 @@ Inkback prints it, block by block, as soon as each block is complete. Someone fi
 with a pen, takes a phone photo, and Inkback reads the ticks, bubbles and digits back into `$state`
 and runs the form's action.
 
+![The Inkback viewer: the OpenUI Lang source streaming on the left, the receipt it prints growing on the right](docs/ui/after/desktop.png)
+
+The viewer (`pnpm viewer`), generated from a real `pnpm demo` run: the source streams in on the left
+while the emulator's paper grows block by block on the right. All names and numbers are made up.
+
 | Printed (emulator preview) | Filled in and photographed |
 | --- | --- |
 | ![The standup form as the emulator prints it](docs/images/receipt.png) | ![A tilted phone photo of the filled form](docs/images/photo.jpg) |
 
-Both images come from `pnpm demo`. All names and numbers in them are made up.
+Both images come from `pnpm demo`.
 
 > **Limits:** Inkback has not been printed on a real 58 mm printer yet; its bytes are checked only
 > by the built-in ESC/POS emulator. There is no vision read-back: no vision model looks at the
@@ -53,6 +58,21 @@ The demo runs the whole loop on made-up data and writes everything to `out/demo/
 3. fills the form like a person would (`filled.png`) and simulates a tilted, noisy phone photo (`photo.jpg`),
 4. reads the photo back and replays the readings through the OpenUI runtime, then
 5. prints the event the ticked button fired, with the full `formState`.
+
+To watch it instead of reading the log:
+
+```sh
+pnpm viewer           # runs the demo and writes out/view/index.html (one self-contained file)
+pnpm viewer --serve   # also serves it on http://127.0.0.1:4317/
+```
+
+The viewer page replays the recorded run: play, step, reset or scrub through the 38 chunks while
+the receipt grows. Every receipt image on it is the emulator's own output for that step, and the
+generator refuses to write the page if its stream's bytes or print log differ from the demo run.
+Below that are the photo read-back (the readings and the event the ticked box fired) and a
+coverage table of every component, with the conformance scores read from
+`docs/conformance-report.json`. No model is called and nothing leaves the machine.
+(`pnpm view` is a built-in pnpm command, hence the name `viewer`.)
 
 Other commands:
 
@@ -156,13 +176,14 @@ string for it.
 ## Development
 
 ```sh
-pnpm test        # 61 tests: encoder, emulator, layout, streaming gate, printer, read-back, CLI, conformance
+pnpm test        # 133 tests: encoder, emulator, layout, streaming gate, printer, read-back, CLI, conformance, viewer
 pnpm typecheck
+pnpm test:e2e    # the viewer page in Chromium at 375 and 1280 px: overflow, controls, coverage table, axe
 pnpm build:font  # regenerates src/emulator/font-data.ts from the Spleen BDF font
 ```
 
-CI (`.github/workflows/ci.yml`) runs `pnpm typecheck`, `pnpm test`, `pnpm conformance` and
-`pnpm demo` on every pull request and every push to `main`. The repo has no lint or build step.
+CI (`.github/workflows/ci.yml`) runs `pnpm typecheck`, `pnpm test`, `pnpm conformance`,
+`pnpm demo` and `pnpm test:e2e` on every pull request and every push to `main`. The repo has no lint or build step.
 
 ## Credits and licences
 

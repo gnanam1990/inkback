@@ -1,0 +1,118 @@
+/*
+ * Inkback viewer tokens: "Thermal counter". Raw colour values live in this file only; page.css
+ * uses these variables. test/view-tokens.test.ts checks every text and control pair for WCAG 2.2 AA
+ * in both schemes.
+ *
+ * 60% soft stone grey (the shop counter), 30% deep ink navy (header band, source pane, print
+ * head), 10% thermal red, the second colour of two-colour thermal paper: only the primary button,
+ * the focus ring, the "just printed" marker and the live dot.
+ */
+:root {
+  color-scheme: light dark;
+
+  /* ---- 60: the counter ---- */
+  --page: #dad7d1;
+  --counter: #e5e2dc;
+  --surface: #f0eeea;
+  --surface-sunk: #cfcbc4;
+  --text: #1a2335;
+  --text-muted: #484f5d;
+  --line: #b3aea5;
+  --border-control: #676c77;
+
+  /* ---- 30: ink navy ---- */
+  --ink: #17243b;
+  --ink-raised: #233552;
+  --on-ink: #eef1f6;
+  --on-ink-muted: #bac4d4;
+
+  /* ---- receipt paper (stays light in both schemes, like real paper) ---- */
+  --paper: #fbf8f1;
+  --paper-ink: #1a2335;
+  --paper-shadow: rgb(26 35 53 / 0.22);
+
+  /* ---- 10: thermal red ---- */
+  --accent: #c41e2d;
+  --on-accent: #ffffff;
+  --accent-on-ink: #ff8f8f;
+
+  /* ---- status: text and icon colour, with a quiet tint for fills ---- */
+  --positive: #1b6537;
+  --tint-positive: #e2eee5;
+  --warning: #745000;
+  --tint-warning: #f2e9d4;
+
+  /* ---- type ---- */
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", Consolas, "SFMono-Regular", Menlo, monospace;
+  --text-xs: 0.75rem;
+  --text-sm: 0.8125rem;
+  --text-md: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-hero: clamp(1.75rem, 3.2vw, 2.75rem);
+  --tracking-overline: 0.06em;
+
+  /* ---- spacing 4/8 ---- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+
+  /* ---- shape ---- */
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --radius-hero: 16px;
+
+  /* ---- motion ---- */
+  --duration-fast: 120ms;
+  --duration-enter: 180ms;
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+
+  /* ---- layout ---- */
+  --content-max: 1280px;
+  --control-height: 44px;
+  --receipt-width: 400px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #14181f;
+    --counter: #1b2029;
+    --surface: #222833;
+    --surface-sunk: #2a313d;
+    --text: #e7e9ee;
+    --text-muted: #a9b1be;
+    --line: #3d4554;
+    --border-control: #8d96a6;
+
+    --ink: #0b1321;
+    --ink-raised: #1c2b45;
+    --on-ink: #e7ecf4;
+    --on-ink-muted: #aeb9cb;
+
+    --paper: #ebe6da;
+    --paper-ink: #1a2335;
+    --paper-shadow: rgb(0 0 0 / 0.55);
+
+    --accent: #ff5c68;
+    --on-accent: #1d0306;
+    --accent-on-ink: #ff8f8f;
+
+    --positive: #6fd29a;
+    --tint-positive: #13261b;
+    --warning: #e3b85a;
+    --tint-warning: #2a2210;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-enter: 0ms;
+  }
+}

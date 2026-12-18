@@ -1,6 +1,7 @@
 import { parseArgs } from "node:util";
 import { printCommand, readbackCommand, runDemo } from "./commands";
 import { inkbackLibrary } from "./library";
+import { generateView, serveView } from "./view/generate";
 
 const USAGE = `inkback - print OpenUI Lang on an ESC/POS receipt printer
 
@@ -16,6 +17,11 @@ const USAGE = `inkback - print OpenUI Lang on an ESC/POS receipt printer
   inkback demo [--out out/demo]
       The whole loop on made-up data: stream-print a standup form, fill it in,
       simulate a tilted phone photo, read it back and fire the action.
+
+  inkback view [--out out/view] [--serve] [--port 4317]
+      Runs the demo and writes out/view/index.html, a self-contained page that
+      replays the stream beside the receipt it prints, the read-back and the
+      coverage table. --serve also serves it on http://127.0.0.1:<port>/.
 
   inkback prompt
       Prints the system prompt for the Inkback component library (no model call).
@@ -35,6 +41,8 @@ async function main(argv: string[]): Promise<number> {
       paper: { type: "string", default: "80" },
       tcp: { type: "string" },
       manifest: { type: "string" },
+      serve: { type: "boolean", default: false },
+      port: { type: "string", default: "4317" },
       help: { type: "boolean", short: "h", default: false },
     },
   });
@@ -75,6 +83,18 @@ async function main(argv: string[]): Promise<number> {
       for (const r of result.readings) console.log(`  ${r.id.padEnd(10)} ${r.status.padEnd(12)} ${r.kind === "button" && r.status === "read" ? "ticked" : (r.value ?? "")}`);
       console.log("\nevent fired by the ticked button:");
       show(result.events);
+      return 0;
+    }
+    case "view": {
+      const port = Number(values.port);
+      if (values.serve && !(Number.isInteger(port) && port >= 1024 && port <= 65535))
+        throw new Error(`Bad --port ${values.port}. Use 1024-65535.`);
+      const { file } = await generateView({ out: values.out ?? "out/view" });
+      console.log(`wrote ${file}`);
+      if (!values.serve) return 0;
+      await serveView(file, port);
+      console.log(`serving http://127.0.0.1:${port}/ (Ctrl+C to stop)`);
+      await new Promise<never>(() => {});
       return 0;
     }
     case "prompt":
