@@ -11,7 +11,7 @@ import { applyReadback, readBack, type Reading } from "./readback";
 import { assertPort, parseTcpTarget, sendTcp } from "./transport/tcp";
 
 /** How much program text one simulated stream chunk carries. */
-const STREAM_CHUNK = 24;
+export const STREAM_CHUNK = 24;
 
 export interface PrintArgs {
   /** Path to an OpenUI Lang program. */
@@ -133,6 +133,8 @@ export interface DemoResult {
 
 /** What the demo "person" writes on the receipt. */
 const DEMO_ANSWERS: Answers = { select: { mood: "slow" }, digits: { hours: "07" }, write: ["blockers"], tick: ["approve"] };
+/** How the demo's simulated phone photo is taken. */
+export const DEMO_PHOTO = { seed: 7, tiltDegrees: 4, perspective: 0.06 } as const;
 /** Stands in for a handwriting reader in the demo; a real one would read the crop. */
 const DEMO_BLOCKERS_TEXT = "Waiting on the API key";
 
@@ -142,7 +144,7 @@ export async function runDemo(args: { out: string }): Promise<DemoResult> {
   const printed = await printCommand({ file: programFile, out: join(args.out, "receipt"), stream: true });
   const paper = emulate(printed.receipt.bytes, { paper: paperFor("80") }).bitmap;
   const filled = fillForm(paper, printed.receipt.manifest, DEMO_ANSWERS);
-  const photo = simulatePhoto(filled, { seed: 7, tiltDegrees: 4, perspective: 0.06 });
+  const photo = simulatePhoto(filled, DEMO_PHOTO);
   const files = [
     programFile,
     ...printed.files,
