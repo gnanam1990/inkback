@@ -39,6 +39,8 @@ jobs:
       # Emulator: print, fill, photograph and read back the demo receipt, then check that the
       # read-back found what the demo wrote on it (mood "slow", hours "07", Approve ticked).
       - name: Demo (emulator)
+        # An explicit bash shell adds pipefail, so a failing demo is not hidden by tee.
+        shell: bash
         run: |
           pnpm demo 2>&1 | tee demo.log
           test -s out/demo/receipt.bin
