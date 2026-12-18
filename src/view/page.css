@@ -116,9 +116,9 @@ a {
   fill: var(--accent);
 }
 .badge {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
+  display: inline-block;
+  max-width: 100%;
+  line-height: 1.4;
   padding: var(--space-1) var(--space-3);
   border: 1px solid var(--on-ink-muted);
   border-radius: 999px;
@@ -168,7 +168,7 @@ main {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-6);
-  padding: var(--space-5) 0 var(--space-7);
+  padding: var(--space-6) 0 var(--space-7);
 }
 .section-head {
   display: grid;

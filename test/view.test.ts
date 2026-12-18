@@ -175,6 +175,10 @@ describe("renderPage", () => {
     expect(csp).toContain(`style-src ${hash(style)}`);
   });
 
+  it("holds no carriage returns, so the CSP hashes match what the browser hashes", () => {
+    expect(html).not.toContain("\r");
+  });
+
   it("puts one receipt slice image on the page per slice, and a captioned coverage table", () => {
     const slices = html.match(/<img class="slice"/g) ?? [];
     expect(slices.length).toBe(tinyModel(hostile).capture.slices.length);

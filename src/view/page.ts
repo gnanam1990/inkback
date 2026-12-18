@@ -23,7 +23,10 @@ export interface PageModel {
   conformance: SuiteScore[];
 }
 
-const asset = (name: string) => readFileSync(new URL(`./${name}`, import.meta.url), "utf8");
+// Browsers turn CRLF into LF before they hash an inline style or script for the CSP, so a CRLF
+// checkout would make the hash miss and the page load unstyled. Hash what the browser sees.
+const asset = (name: string) =>
+  readFileSync(new URL(`./${name}`, import.meta.url), "utf8").replace(/\r\n?/g, "\n");
 
 const ESCAPES: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
 
