@@ -152,6 +152,12 @@ describe("renderPage", () => {
     expect(page).toContain("&quot;&gt;&lt;img src=x onerror=alert(2)&gt;");
   });
 
+  it("names Select options by their printed labels and reads out chart data", () => {
+    const page = renderPage(tinyModel(STANDUP_PROGRAM));
+    expect(page).toContain("fill one bubble for mood: On track, Slow, Blocked");
+    expect(page).toContain("bar chart: Asha 4, Ravi 2, Mei 5");
+  });
+
   it("describes each receipt slice by what it prints, not only by block id", () => {
     const page = renderPage(tinyModel('root = Stack([t, b])\nt = Text("Hello paper")\nb = Button("Approve it")\n'));
     expect(page).toContain('alt="Block t: Hello paper.');

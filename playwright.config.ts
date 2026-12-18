@@ -18,6 +18,7 @@ export default defineConfig({
     command: `pnpm viewer --serve --port ${PORT}`,
     url: `http://127.0.0.1:${PORT}/`,
     timeout: 180_000,
-    reuseExistingServer: !process.env.CI,
+    // Always regenerate: a reused server would keep serving a page built from older sources.
+    reuseExistingServer: false,
   },
 });

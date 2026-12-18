@@ -176,8 +176,9 @@ string for it.
 ## Development
 
 ```sh
-pnpm test        # 139 tests: encoder, emulator, layout, streaming gate, printer, read-back, CLI, conformance, viewer
+pnpm test        # 140 tests: encoder, emulator, layout, streaming gate, printer, read-back, CLI, conformance, viewer
 pnpm typecheck
+pnpm exec playwright install chromium   # once, for the e2e (on Linux: --with-deps chromium)
 pnpm test:e2e    # the viewer page in Chromium at 375 and 1280 px: overflow, controls, coverage table, axe
 pnpm build:font  # regenerates src/emulator/font-data.ts from the Spleen BDF font
 ```
