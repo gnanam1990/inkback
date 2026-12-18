@@ -1,13 +1,28 @@
 # Burn The Chat entry: Inkback
 
-> Draft only. Nothing here has been posted. The repo link is a placeholder until the repo exists.
+> Draft only. Nothing here has been posted.
 
-**Track:** Renderer
+**Track:** Firestarter (Renderer)
 
 **One line:** Inkback renders OpenUI Lang on a thermal receipt printer, prints each block only once
 it is fully resolved, and reads a pen-filled receipt back into `$state` from a phone photo.
 
-**Repo:** `https://github.com/gnanam1990/inkback` (placeholder)
+**Repo:** https://github.com/gnanam1990/inkback
+
+**Video:** `<YouTube or Loom link: add after recording>`
+
+## X post (draft, not posted)
+
+About 269 of 280 characters once the video link is in (X counts each link as 23).
+
+```text
+Inkback: OpenUI Lang on paper. The model streams UI, a receipt printer prints each block once it is final, and a photo of the pen-filled form lands back in $state.
+
+59/59 L1, 12/12 L2. Built for @openuidev Burn The Chat.
+
+https://github.com/gnanam1990/inkback
+<YouTube or Loom link>
+```
 
 ## What it is
 
