@@ -11,6 +11,11 @@ and runs the form's action.
 
 Both images come from `pnpm demo`. All names and numbers in them are made up.
 
+> **Limits:** Inkback has not been printed on a real 58 mm printer yet; its bytes are checked only
+> by the built-in ESC/POS emulator. There is no vision read-back: no vision model looks at the
+> photo. Read-back is plain image processing of the printed bubbles, digit grids and tick boxes,
+> tested on simulated photos only. See [Honest limits](#honest-limits).
+
 ## Why paper is a fun renderer
 
 Paper cannot be erased. A screen renderer can draw a half-finished tree and fix it later; a
@@ -131,10 +136,13 @@ string for it.
 
 ## Honest limits
 
-- **Not tested on a real printer yet.** The bytes are checked by Inkback's own ESC/POS emulator.
+- **Not printed on a real 58 mm (or 80 mm) printer yet.** The bytes are checked by Inkback's own
+  ESC/POS emulator.
   A real printer may differ, for example in line spacing (Inkback assumes 30 dots per line).
 - **Read-back is tested on simulated photos only** (tilt, perspective, uneven light, noise, JPEG).
   Real phone photos with glare, curl or shadows will be harder.
+- **No vision read-back.** No vision model reads the photo; marks are found by fixed image
+  processing, so anything outside the printed bubbles, digit grids and tick boxes is not read.
 - Text is ASCII plus code page 437. Other characters are folded to ASCII or printed as `?`.
 - No handwriting OCR ships; free text needs a reader you supply.
 - Level 1 passes because Inkback uses `@openuidev/lang-core` for parsing and evaluation, as the
@@ -152,6 +160,9 @@ pnpm test        # 61 tests: encoder, emulator, layout, streaming gate, printer,
 pnpm typecheck
 pnpm build:font  # regenerates src/emulator/font-data.ts from the Spleen BDF font
 ```
+
+CI (`.github/workflows/ci.yml`) runs `pnpm typecheck`, `pnpm test`, `pnpm conformance` and
+`pnpm demo` on every pull request and every push to `main`. The repo has no lint or build step.
 
 ## Credits and licences
 

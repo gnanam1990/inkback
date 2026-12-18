@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DO_NOT_TRACK: "1"
+  OPENUI_TELEMETRY_DISABLED: "1"
+
+jobs:
+  verify:
+    name: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      # Reads the pnpm version from "packageManager" in package.json.
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      # Unit tests, including the ESC/POS emulator, layout, streaming gate and read-back.
+      - run: pnpm test
+      # Emulator: every OpenUI 1.0 fixture printed streamed and one-shot, every byte decoded.
+      - name: Conformance (emulator)
+        run: pnpm conformance
+      # Emulator: print, fill, photograph and read back the demo receipt, then check that the
+      # read-back found what the demo wrote on it (mood "slow", hours "07", Approve ticked).
+      - name: Demo (emulator)
+        # An explicit bash shell adds pipefail, so a failing demo is not hidden by tee.
+        shell: bash
+        run: |
+          pnpm demo 2>&1 | tee demo.log
+          test -s out/demo/receipt.bin
+          test -s out/demo/receipt.png
+          test -s out/demo/filled.png
+          test -s out/demo/photo.jpg
+          grep -Eq '^ +mood +read +slow$' demo.log
+          grep -Eq '^ +hours +read +07$' demo.log
+          grep -Eq '^ +approve +read +ticked$' demo.log
+          grep -q '"type": "continue_conversation"' demo.log
