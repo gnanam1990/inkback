@@ -13,12 +13,13 @@ it is fully resolved, and reads a pen-filled receipt back into `$state` from a p
 
 ## X post (draft, not posted)
 
-About 269 of 280 characters once the video link is in (X counts each link as 23).
+277 of 280 characters once a real video link replaces the placeholder (X counts each link as 23).
+Check the @openuidev handle before posting.
 
 ```text
-Inkback: OpenUI Lang on paper. The model streams UI, a receipt printer prints each block once it is final, and a photo of the pen-filled form lands back in $state.
+Inkback: OpenUI Lang on paper. The UI streams in, a receipt printer prints each block once it is final, and a photo of the pen-filled form lands back in $state.
 
-59/59 L1, 12/12 L2. Built for @openuidev Burn The Chat.
+59/59 L1, 12/12 L2 (emulator). Built for @openuidev Burn The Chat.
 
 https://github.com/gnanam1990/inkback
 <YouTube or Loom link>

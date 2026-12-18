@@ -36,11 +36,16 @@ jobs:
       # Emulator: every OpenUI 1.0 fixture printed streamed and one-shot, every byte decoded.
       - name: Conformance (emulator)
         run: pnpm conformance
-      # Emulator: print, fill, photograph and read back the demo receipt.
+      # Emulator: print, fill, photograph and read back the demo receipt, then check that the
+      # read-back found what the demo wrote on it (mood "slow", hours "07", Approve ticked).
       - name: Demo (emulator)
         run: |
-          pnpm demo > demo.log
+          pnpm demo 2>&1 | tee demo.log
           test -s out/demo/receipt.bin
           test -s out/demo/receipt.png
           test -s out/demo/filled.png
           test -s out/demo/photo.jpg
+          grep -Eq '^ +mood +read +slow$' demo.log
+          grep -Eq '^ +hours +read +07$' demo.log
+          grep -Eq '^ +approve +read +ticked$' demo.log
+          grep -q '"type": "continue_conversation"' demo.log
